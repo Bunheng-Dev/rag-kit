@@ -302,10 +302,13 @@ python scripts/audit_collection.py --delete  # requires typing DELETE after the 
 
 Detection combines provider-key patterns, credential formats, and a high-entropy heuristic. It is not a guarantee: false positives and misses are possible, so credentials should never be placed in source data at all.
 
+The default prompt (`prompts/system.txt`) also instructs the model not to reveal credentials. If you override it with `PROMPT_TEMPLATE` or your own prompt file, keep an equivalent rule. This is a best-effort, prompt-level layer and not a guarantee; prompt injection can bypass it. The ingestion scanner remains the primary protection.
+
 ## Known limitations
 
 > **Known limitations**: Review these before using rag-kit in production.
 
+- MySQL rows whose text becomes empty or NULL are skipped by sync, so their existing points stay in Qdrant until you run `--prune`.
 - v0.1.0 MySQL points without the `sync_source` payload marker are not eligible for pruning until they are re-synced.
 - Wildcard CORS remains available for development compatibility, but it cannot be combined with credentialed CORS and should not be used in production.
 - Changing `EMBEDDING_MODEL` or `EMBEDDING_DIM` requires a new collection and full re-ingestion.
@@ -315,6 +318,7 @@ Detection combines provider-key patterns, credential formats, and a high-entropy
 - Chat requires Qdrant to be reachable; the API reports degraded health otherwise.
 - There is no frontend or admin UI.
 - `scripts/seed_sample_data.py` is legacy. Use `scripts/ingest_sample.py` or `scripts/sync_mysql_to_qdrant.py`.
+- There is no chunking: each row is embedded as a single vector, so very long text may exceed the embedding model's input limit.
 
 ## Production checklist
 
