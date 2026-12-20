@@ -53,18 +53,6 @@ class Settings(BaseSettings):
     MYSQL_DOCUMENT_ID_COLUMN: str = "id"
     MYSQL_DOCUMENT_TEXT_COLUMN: str = "text"
     MYSQL_DOCUMENT_METADATA_COLUMNS: str = ""
-    POSTGRES_HOST: str = "localhost"
-    POSTGRES_PORT: int = 5432
-    POSTGRES_USER: str = "postgres"
-    POSTGRES_PASSWORD: str = ""
-    POSTGRES_DATABASE: str = "postgres"
-    POSTGRES_SSLMODE: str = "require"
-    POSTGRES_CONNECT_TIMEOUT: int = 10
-    POSTGRES_DOCUMENT_TABLE: str = "projects"
-    POSTGRES_DOCUMENT_ID_COLUMN: str = "id"
-    POSTGRES_DOCUMENT_TEXT_COLUMN: str = "description"
-    POSTGRES_DOCUMENT_METADATA_COLUMNS: str = ""
-    KNOWLEDGE_DIR_PATH: str = "data/knowledge"
     SAMPLE_DATA_PATH: str = "data/sample.json"
 
     SECRET_SCAN_MODE: str = "block"
@@ -108,14 +96,6 @@ class Settings(BaseSettings):
         mode = str(value).strip().lower()
         if mode not in {"block", "redact", "off"}:
             raise ValueError("SECRET_SCAN_MODE must be block, redact, or off")
-        return mode
-
-    @field_validator("POSTGRES_SSLMODE", mode="before")
-    @classmethod
-    def normalize_postgres_sslmode(cls, value: str) -> str:
-        mode = str(value).strip().lower()
-        if mode not in {"disable", "allow", "prefer", "require", "verify-ca", "verify-full"}:
-            raise ValueError("POSTGRES_SSLMODE must be disable, allow, prefer, require, verify-ca, or verify-full")
         return mode
 
     @field_validator("CORS_ALLOW_ORIGINS", mode="before")

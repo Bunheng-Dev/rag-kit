@@ -183,21 +183,6 @@ $env:DATASOURCE = "file"
 python scripts/ingest_sample.py
 ```
 
-## PostgreSQL projects and local knowledge
-
-Set `QDRANT_URL` to your home server (use `http://qdrant:6333` inside Compose), and configure the PostgreSQL variables in `.env`. For a typical projects table, set `POSTGRES_DOCUMENT_TABLE=projects`, `POSTGRES_DOCUMENT_TEXT_COLUMN=description`, and `POSTGRES_DOCUMENT_METADATA_COLUMNS=title,tech_stack,live_url,github_url` using your actual column names. PostgreSQL uses TLS by default (`POSTGRES_SSLMODE=require`). Set `DATASOURCE=postgres` if using the datasource factory elsewhere; the dedicated sync commands select their own sources.
-
-Edit the starter files in `data/knowledge/`, or add `.md`, `.txt`, and `.json` files in subdirectories. With Compose, `./data` is mounted into the API container, so file edits need no image rebuild. Run the sync again after edits; use `--prune` to remove deleted rows and old file chunks. Each sync prunes only its own `sync_source` points. `--dry-run --prune` previews deletions, and large deletions require `--force`.
-
-```bash
-python scripts/sync_postgres_to_qdrant.py --prune
-python scripts/sync_knowledge_to_qdrant.py --prune
-# Or run both, in that order:
-python scripts/sync_all.py --prune
-```
-
-If running the scripts inside Compose, use `docker compose exec fastapi python scripts/sync_all.py --prune`.
-
 ## MySQL quick start
 
 The generic MySQL synchronizer expects one table or view with a document ID and text column. Configure these variables in `.env`:
