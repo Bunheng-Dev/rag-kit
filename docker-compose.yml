@@ -9,8 +9,11 @@ services:
       - "${APP_PORT:-8000}:8000"
     env_file:
       - .env
+    volumes:
+      - ./data:/app/data
     networks:
       - rag-kit-network
+      - proxy_net
 
   cloudflared:
     profiles: ["cloud"]
@@ -62,6 +65,8 @@ services:
 networks:
   rag-kit-network:
     driver: bridge
+  proxy_net:
+    external: true
 
 volumes:
   qdrant_data:

@@ -44,11 +44,19 @@ def get_datasource_provider() -> DataSourceProvider:
         from .datasource.file import FileDataSourceProvider
 
         return FileDataSourceProvider()
+    if settings.DATASOURCE == "knowledge_dir":
+        from .datasource.knowledge_dir import KnowledgeDirectoryProvider
+
+        return KnowledgeDirectoryProvider()
     if settings.DATASOURCE == "mysql":
         from .datasource.mysql import MySQLDataSourceProvider
 
         return MySQLDataSourceProvider()
-    raise _unsupported("data source", settings.DATASOURCE, ("file", "mysql"))
+    if settings.DATASOURCE in {"postgres", "postgresql"}:
+        from .datasource.postgres import PostgresDatasourceProvider
+
+        return PostgresDatasourceProvider()
+    raise _unsupported("data source", settings.DATASOURCE, ("file", "knowledge_dir", "mysql", "postgres", "postgresql"))
 
 
 # Short aliases keep the factory convenient for scripts and integrations.

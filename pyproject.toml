@@ -16,6 +16,7 @@ dependencies = [
   "qdrant-client>=1.14.0",
   "google-genai>=0.1.1",
   "pymysql>=1.1.0",
+  "psycopg[binary]>=3.2.0",
   "slowapi>=0.1.10",
 ]
 
