@@ -38,8 +38,9 @@ def get_vector_db_provider() -> VectorDBProvider:
     raise _unsupported("vector database", settings.VECTOR_DB, ("qdrant",))
 
 
-@lru_cache(maxsize=1)
 def get_datasource_provider() -> DataSourceProvider:
+    # Datasource selection is read from settings so tests and embedding applications
+    # that change DATASOURCE at runtime cannot accidentally retain a stale provider.
     if settings.DATASOURCE == "file":
         from .datasource.file import FileDataSourceProvider
 
