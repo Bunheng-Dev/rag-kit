@@ -8,6 +8,7 @@ from slowapi.errors import RateLimitExceeded
 from app.core.config import settings
 from app.core.limiter import limiter
 from app.api.chat import router as chat_router
+from app.api.uploads import router as uploads_router
 from app.services.vector_service import vector_service
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,7 @@ app.add_middleware(
 )
 
 app.include_router(chat_router)
+app.include_router(uploads_router)
 
 @app.get("/health")
 @app.get(f"{settings.API_V1_PREFIX}/health")

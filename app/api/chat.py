@@ -18,6 +18,7 @@ router = APIRouter(prefix=f"{settings.API_V1_PREFIX}/chat", tags=["Chat"])
 
 class ChatRequest(BaseModel):
     message: str
+    filename: str | None = None
 
 
 def _slugify(text: str) -> str:
@@ -97,6 +98,7 @@ async def chat_stream(request: Request, payload: ChatRequest):
     search_results = vector_service.search_similar(
         query_vector=query_vector,
         n_results=settings.RETRIEVAL_TOP_K,
+        where={"source_type": "pdf", "filename": payload.filename} if payload.filename else None,
     )
     retrieved_chunks = search_results.get("documents", [[]])[0]
     retrieved_metas = search_results.get("metadatas", [[]])[0] if search_results.get("metadatas") else []

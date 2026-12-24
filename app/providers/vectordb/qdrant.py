@@ -152,3 +152,8 @@ class QdrantVectorDBProvider(VectorDBProvider):
                 collection_name=self.collection_name,
                 points_selector=list(point_ids),
             )
+
+    def delete_by_filter(self, where: Mapping[str, object]) -> None:
+        query_filter = self._filter(where)
+        if query_filter is not None:
+            self.client.delete(collection_name=self.collection_name, points_selector=query_filter)

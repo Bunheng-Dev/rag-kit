@@ -327,11 +327,57 @@ The default prompt (`prompts/system.txt`) also instructs the model not to reveal
 - Use a strong, rotated `CHAT_INTERNAL_KEY`.
 - Run the API and scheduled synchronizer as managed services with log rotation and restart policies.
 
+## PDF upload
+
+The API accepts PDFs up to 15 MB at `POST /upload-pdf`. The endpoint requires `X-Chat-API-Key`. It extracts text page by page, splits it into 900-character chunks with 180-character overlap, embeds the chunks using the configured embedding provider, and indexes them in the configured Qdrant collection. Each point includes `source_type`, `filename`, `page_number`, `chunk_index`, and `document_id` metadata. Uploading a file with the same filename replaces its previously indexed chunks.
+
+The JSON response includes `document_id`, `filename`, `total_pages`, and `chunks_indexed`. PDFs without extractable text return an error instead of indexing empty chunks. For scanned PDFs or text that needs multimodal extraction, add `use_gemini=true` and configure `GEMINI_API_KEY`.
+
+```bash
+curl -X POST http://localhost:8000/upload-pdf \
+  -H "X-Chat-API-Key: your-chat-key" \
+  -F "file=@sample.pdf;type=application/pdf"
+```
+
+To use Gemini extraction, append `-F "use_gemini=true"`.
+
+### Try the synthetic sample
+
+The repository includes a privacy-safe, two-page sample PDF containing fictional content at `output/pdf/synthetic-rag-demo.pdf`. It can be regenerated with:
+
+```bash
+python scripts/create_synthetic_sample_pdf.py
+```
+
+Upload it (replace port `8000` with your host port if needed):
+
+```bash
+curl -X POST http://localhost:8000/upload-pdf \
+  -H "X-Chat-API-Key: your-chat-key" \
+  -F "file=@output/pdf/synthetic-rag-demo.pdf;type=application/pdf"
+```
+
+Then query only that PDF by including its filename in the chat request:
+
+```bash
+curl -N -X POST http://localhost:8000/api/v1/chat/stream \
+  -H "Content-Type: application/json" \
+  -H "X-Chat-API-Key: your-chat-key" \
+  -d '{"message":"What is included in the starter kit?","filename":"synthetic-rag-demo.pdf"}'
+```
+
+`filename` is optional on chat requests. When provided, retrieval is restricted to PDF chunks with that exact filename.
+
+## PostgreSQL ingestion
+
+Set `DATASOURCE=postgres`, then configure `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DATABASE`, and the `POSTGRES_DOCUMENT_*` table/column settings. Run the existing SQL sync command with those settings to ingest and optionally prune rows, for example `python scripts/sync_mysql_to_qdrant.py --prune --dry-run`.
+
 ## API
 
 - `GET /health` returns `online` when Qdrant is ready and `degraded` when startup cannot reach it.
 - `GET /api/v1/health` returns the same health payload through the versioned API.
 - `POST /api/v1/chat/stream` streams Server-Sent Events and requires `X-Chat-API-Key`.
+- `POST /upload-pdf` indexes PDF uploads and requires `X-Chat-API-Key`.
 - Result cards are disabled by default. Set `ENABLE_CARDS=true` to emit generic metadata-based cards.
 
 Example:

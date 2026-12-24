@@ -48,7 +48,11 @@ def get_datasource_provider() -> DataSourceProvider:
         from .datasource.mysql import MySQLDataSourceProvider
 
         return MySQLDataSourceProvider()
-    raise _unsupported("data source", settings.DATASOURCE, ("file", "mysql"))
+    if settings.DATASOURCE == "postgres":
+        from .datasource.postgres import PostgresDataSourceProvider
+
+        return PostgresDataSourceProvider()
+    raise _unsupported("data source", settings.DATASOURCE, ("file", "mysql", "postgres"))
 
 
 # Short aliases keep the factory convenient for scripts and integrations.

@@ -53,6 +53,20 @@ class Settings(BaseSettings):
     MYSQL_DOCUMENT_ID_COLUMN: str = "id"
     MYSQL_DOCUMENT_TEXT_COLUMN: str = "text"
     MYSQL_DOCUMENT_METADATA_COLUMNS: str = ""
+    POSTGRES_HOST: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USER: str = "postgres"
+    POSTGRES_PASSWORD: str = ""
+    POSTGRES_DATABASE: str = "rag_kit"
+    POSTGRES_CONNECT_TIMEOUT: int = 5
+    POSTGRES_DOCUMENT_TABLE: str = "documents"
+    POSTGRES_DOCUMENT_ID_COLUMN: str = "id"
+    POSTGRES_DOCUMENT_TEXT_COLUMN: str = "text"
+    POSTGRES_DOCUMENT_METADATA_COLUMNS: str = ""
+    PDF_MAX_UPLOAD_BYTES: int = 15 * 1024 * 1024
+    PDF_CHUNK_SIZE: int = 900
+    PDF_CHUNK_OVERLAP: int = 180
+    PDF_GEMINI_EXTRACTION: bool = False
     SAMPLE_DATA_PATH: str = "data/sample.json"
 
     SECRET_SCAN_MODE: str = "block"

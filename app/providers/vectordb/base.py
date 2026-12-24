@@ -44,3 +44,7 @@ class VectorDBProvider(ABC):
     @abstractmethod
     def delete_points(self, point_ids: Sequence[str | int]) -> None:
         """Delete points by their database point IDs."""
+
+    @abstractmethod
+    def delete_by_filter(self, where: Mapping[str, object]) -> None:
+        """Delete points matching payload fields."""

@@ -1,4 +1,4 @@
-"""Synchronize a generic MySQL document table into the configured vector store.
+"""Synchronize a generic SQL document table into the configured vector store.
 
 The source table and columns are configured through environment variables so
 this script does not assume a particular application schema.
@@ -13,9 +13,9 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pymysql
 import pymysql.cursors
+import psycopg
 
 from app.core.config import settings
-from app.providers.datasource.mysql import MySQLDataSourceProvider
 from app.providers.factory import get_datasource_provider
 from app.services.secret_scanner import SecretScanError
 from app.services.embedder import embedder
@@ -32,17 +32,18 @@ class PruneSafetyError(RuntimeError):
     """Raised when a prune safety guard prevents deletion."""
 
 
-def get_db_connection() -> pymysql.Connection:
+def get_db_connection():
     """Connect through the configured datasource provider."""
     return get_datasource_provider().connect()
 
 
-def load_documents(connection: pymysql.Connection) -> list[tuple[str, str, dict[str, Any]]]:
-    return MySQLDataSourceProvider().read_documents(connection)
+def load_documents(connection) -> list[tuple[str, str, dict[str, Any]]]:
+    return get_datasource_provider().read_documents(connection)
 
 
 def sync_source_marker() -> str:
-    return f"mysql:{settings.MYSQL_DOCUMENT_TABLE}"
+    table = settings.MYSQL_DOCUMENT_TABLE if settings.DATASOURCE == "mysql" else settings.POSTGRES_DOCUMENT_TABLE
+    return f"{settings.DATASOURCE}:{table}"
 
 
 def document_point_ids(documents: list[tuple[str, str, dict[str, Any]]]) -> set[str]:
@@ -116,8 +117,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--dry-run requires --prune")
 
     try:
-        if settings.DATASOURCE != "mysql":
-            raise RuntimeError("MySQL synchronization requires DATASOURCE=mysql")
+        if settings.DATASOURCE not in {"mysql", "postgres"}:
+            raise RuntimeError("SQL synchronization requires DATASOURCE=mysql or DATASOURCE=postgres")
 
         connection = get_db_connection()
         try:
@@ -145,13 +146,13 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         print(f"Synchronized {len(documents)} documents into '{settings.QDRANT_COLLECTION}'.")
         return 0
-    except pymysql.err.OperationalError:
+    except (pymysql.err.OperationalError, psycopg.OperationalError):
         print(
             "ERROR: MySQL connection failed. Check MYSQL_HOST, MYSQL_PORT, "
             "MYSQL_USER, MYSQL_PASSWORD, and MYSQL_DATABASE.",
             file=sys.stderr,
         )
-    except pymysql.err.ProgrammingError:
+    except (pymysql.err.ProgrammingError, psycopg.ProgrammingError):
         print(
             "ERROR: MySQL query failed. Check MYSQL_DOCUMENT_TABLE, "
             "MYSQL_DOCUMENT_ID_COLUMN, MYSQL_DOCUMENT_TEXT_COLUMN, and metadata columns.",
