@@ -420,7 +420,7 @@ The current API is served under `/api/v1`. Breaking changes will use `/api/v2`; 
 | `QDRANT_API_KEY` | empty | Optional Qdrant authentication |
 | `QDRANT_COLLECTION` | `rag_documents` | Collection name |
 | `QDRANT_TIMEOUT` | `120` | Qdrant client timeout in seconds |
-| `DATASOURCE` | `mysql` | `mysql` or `file` datasource selection |
+| `DATASOURCE` | `mysql` | `mysql`, `postgres`, or `file` datasource selection |
 | `SAMPLE_DATA_PATH` | `data/sample.json` | JSON path for the file provider |
 | `MYSQL_HOST` / `MYSQL_PORT` | `mysql` / `3306` | MySQL connection |
 | `MYSQL_USER` / `MYSQL_PASSWORD` | `root` / empty | MySQL credentials |
@@ -430,6 +430,14 @@ The current API is served under `/api/v1`. Breaking changes will use `/api/v2`; 
 | `MYSQL_DOCUMENT_ID_COLUMN` | `id` | Source document ID column |
 | `MYSQL_DOCUMENT_TEXT_COLUMN` | `text` | Source document text column |
 | `MYSQL_DOCUMENT_METADATA_COLUMNS` | empty | Comma-separated optional metadata columns |
+| `POSTGRES_HOST` / `POSTGRES_PORT` | `localhost` / `5432` | PostgreSQL connection |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` | `postgres` / empty | PostgreSQL credentials |
+| `POSTGRES_DATABASE` | `rag_kit` | PostgreSQL database |
+| `POSTGRES_CONNECT_TIMEOUT` | `5` | PostgreSQL connection timeout in seconds |
+| `POSTGRES_DOCUMENT_TABLE` | `documents` | Generic source table for PostgreSQL ingestion |
+| `POSTGRES_DOCUMENT_ID_COLUMN` | `id` | Source document ID column |
+| `POSTGRES_DOCUMENT_TEXT_COLUMN` | `text` | Source document text column |
+| `POSTGRES_DOCUMENT_METADATA_COLUMNS` | empty | Comma-separated optional metadata columns |
 | `SECRET_SCAN_MODE` | `block` | Ingestion guard mode: `block`, `redact`, or `off` |
 | `SECRET_SCAN_BLOCKED_COLUMNS` | `password,passwd,secret,token,api_key,private_key` | MySQL columns never ingested |
 | `SECRET_SCAN_ALLOWLIST` | empty | Optional additional allowlist regexes, one per line |
